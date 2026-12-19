@@ -494,7 +494,7 @@
 
     function zone(side, title, sub) {
       const grid = el('div', { class: 'tiles' });
-      const input = el('input', { class: 'sr-only', type: 'file', accept: 'image/*', multiple: true, onchange: () => { addFiles(side, [...input.files]); input.value = ''; } });
+      const input = el('input', { class: 'file-input', type: 'file', accept: 'image/*', multiple: true, onchange: () => { addFiles(side, [...input.files]); input.value = ''; } });
       const drop = el('label', { class: 'drop' }, icon('camera'), el('b', { text: 'Agregar fotos' }), el('span', { text: 'Tocá acá para elegirlas de tu celular o computadora' }), input);
       drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
       drop.addEventListener('dragleave', () => drop.classList.remove('over'));
@@ -581,6 +581,8 @@
         saveBtn));
 
     form.addEventListener('input', () => { markDirty(); errBox.hidden = true; });
+    // Seguro extra para Android: si el navegador desplaza el panel (selector de fotos, teclado), lo devolvemos a su lugar
+    form.addEventListener('scroll', () => { if (form.scrollTop || form.scrollLeft) { form.scrollTop = 0; form.scrollLeft = 0; } });
 
     node = el('div', { class: 'overlay sheet' }, el('div', { class: 'backdrop' }), form);
     renderCats();

@@ -100,11 +100,11 @@ textarea.input { resize: vertical; min-height: 110px; line-height: 1.5; }
 .dialog-actions .btn { flex: 1 1 140px; }
 .dialog.wide { width: min(100%, 560px); }
 
-.sheet-panel { position: relative; width: min(100%, 780px); max-height: calc(100dvh - 48px); display: flex; flex-direction: column; border-radius: 26px; background: #0f0f10; border: 1px solid rgba(224,179,74,.3); overflow: hidden; animation: pop .25s; box-shadow: 0 40px 120px -20px #000; }
+.sheet-panel { position: relative; width: min(100%, 780px); max-height: calc(100dvh - 48px); display: flex; flex-direction: column; border-radius: 26px; background: #0f0f10; border: 1px solid rgba(224,179,74,.3); overflow: hidden; overflow: clip; animation: pop .25s; box-shadow: 0 40px 120px -20px #000; }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
 .sheet-head h2 { font-family: var(--display); font-size: 21px; }
-.sheet-body { overflow-y: auto; padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 26px; -webkit-overflow-scrolling: touch; }
-.sheet-foot { display: flex; gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #0b0b0c; flex-wrap: wrap; }
+.sheet-body { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; overflow-y: auto; padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 26px; -webkit-overflow-scrolling: touch; }
+.sheet-foot { flex: none; display: flex; gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: #0b0b0c; flex-wrap: wrap; }
 .sheet-foot .form-error { flex: 1 1 100%; }
 .sheet-foot .btn-line { flex: 0 0 auto; }
 .sheet-foot .btn-gold { flex: 1; }
@@ -141,12 +141,14 @@ textarea.input { resize: vertical; min-height: 110px; line-height: 1.5; }
 .tile .status { position: absolute; inset: 0 0 46px; display: grid; place-items: center; font-weight: 800; font-size: 13px; text-align: center; padding: 8px; }
 .spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255,255,255,.25); border-top-color: var(--gold-1); animation: spin .8s linear infinite; margin: 0 auto 6px; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.drop { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 16px; text-align: center; border-radius: 16px; border: 2px dashed rgba(224,179,74,.45); background: rgba(224,179,74,.04); cursor: pointer; transition: background .2s, border-color .2s; }
+.drop { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 22px 16px; text-align: center; border-radius: 16px; border: 2px dashed rgba(224,179,74,.45); background: rgba(224,179,74,.04); cursor: pointer; transition: background .2s, border-color .2s; }
 .drop:hover, .drop.over { background: rgba(224,179,74,.12); border-color: var(--gold-2); }
 .drop .ico { width: 30px; height: 30px; color: var(--gold-1); }
 .drop b { font-size: 16px; }
 .drop span { color: var(--muted); font-size: 13.5px; }
 .drop:focus-within { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+/* El input real cubre la zona (anclado a .drop, no al panel): así Android no desplaza el modal al abrir/cerrar el selector */
+.file-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; font-size: 0; }
 
 /* categorías (gestor) */
 .cat-list { display: flex; flex-direction: column; gap: 10px; max-height: 46vh; overflow-y: auto; padding-right: 2px; }
