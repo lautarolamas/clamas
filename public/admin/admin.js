@@ -442,10 +442,23 @@
     /* — fotos — */
     const saveBtn = el('button', { class: 'btn btn-gold', type: 'submit', text: 'Guardar obra' });
     const uploading = () => [...ed.before, ...ed.after].some((i) => i.status === 'uploading');
+    // En una obra nueva el botón guía el paso a paso: primero el antes, después el después, y recién ahí "Guardar obra".
+    // (Editando una obra que ya existía alcanza con tener al menos una foto.)
+    const okCount = (side) => ed[side].filter((i) => i.status === 'ok').length;
+    const saveState = () => {
+      if (uploading()) return { label: 'Subiendo fotos…', ready: false };
+      if (!work) {
+        if (!okCount('before')) return { label: 'Primero subí la foto del antes', ready: false };
+        if (!okCount('after')) return { label: 'Ahora subí la foto del después', ready: false };
+      } else if (!okCount('before') && !okCount('after')) {
+        return { label: 'Subí al menos una foto', ready: false };
+      }
+      return { label: 'Guardar obra', ready: true };
+    };
     const refreshSave = () => {
-      const busy = uploading();
-      saveBtn.disabled = busy;
-      saveBtn.textContent = busy ? 'Subiendo fotos…' : 'Guardar obra';
+      const s = saveState();
+      saveBtn.disabled = !s.ready;
+      saveBtn.textContent = s.label;
     };
 
     function addFiles(side, files) {
@@ -539,6 +552,8 @@
       if (uploading()) return showErr('Esperá un momento: todavía se están subiendo fotos.');
       if ([...ed.before, ...ed.after].some((i) => i.status === 'error')) return showErr('Hay fotos que no se pudieron subir. Quitalas o volvé a agregarlas.');
       const files = (side) => ed[side].map((i) => i.file);
+      if (!work && !files('before').length) return showErr('Subí la foto del antes.');
+      if (!work && !files('after').length) return showErr('Subí la foto del después.');
       if (!files('before').length && !files('after').length) return showErr('Subí al menos una foto (del antes o del después).');
       const useText = ed.locMode === 'text' || ed.locMode === 'both';
       const useMaps = ed.locMode === 'maps' || ed.locMode === 'both';
